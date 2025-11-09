@@ -30,7 +30,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public Order createOrder(Long userId, Long productId) {
-        Product product = getProductFromRemote(productId);
+        Product product = getProductFromRemoteWithLoadBalanceAnnotation(productId);
         Order order = new Order();
         order.setId(1L);
         // 总金额
@@ -49,7 +49,7 @@ public class OrderServiceImpl implements OrderService {
         ServiceInstance instance = instances.get(0);
         String url = "http://" + instance.getHost() + ":" + instance.getPort() + "/product/" + productId;
         log.info("url:{}", url);
-        Product product = restTemplate.getForObject(url, Product.class);
+        Product product = normalRestTemplate.getForObject(url, Product.class);
 
 
         return product;
@@ -73,7 +73,7 @@ public class OrderServiceImpl implements OrderService {
 //        ServiceInstance instance = loadBalancerClient.choose("service-product");
         String url = "http://service-product/product/" + productId;
         log.info("url:{}", url);
-        Product product = normalRestTemplate.getForObject(url, Product.class);
+        Product product = restTemplate.getForObject(url, Product.class);
         return product;
     }
 }
