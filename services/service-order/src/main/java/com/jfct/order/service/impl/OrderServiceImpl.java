@@ -19,6 +19,8 @@ import org.springframework.web.client.RestTemplate;
 public class OrderServiceImpl implements OrderService {
     @Autowired
     RestTemplate restTemplate;
+    @Autowired
+    RestTemplate normalRestTemplate;
 
     @Autowired
     DiscoveryClient discoveryClient;
@@ -37,7 +39,7 @@ public class OrderServiceImpl implements OrderService {
         order.setUserId(userId);
         order.setNickName("wfql");
         order.setAddress("极峰");
-        // TODO 远程查询商品列表
+        // 远程查询商品列表
         order.setProductList(Arrays.asList(product));
         return order;
     }
@@ -60,7 +62,18 @@ public class OrderServiceImpl implements OrderService {
         ServiceInstance instance = loadBalancerClient.choose("service-product");
         String url = "http://" + instance.getHost() + ":" + instance.getPort() + "/product/" + productId;
         log.info("url:{}", url);
-        Product product = restTemplate.getForObject(url, Product.class);
+        Product product = normalRestTemplate.getForObject(url, Product.class);
+        return product;
+    }
+
+    // 负载均衡注解版
+    private Product getProductFromRemoteWithLoadBalanceAnnotation(Long productId) {
+//        List<ServiceInstance> instances = discoveryClient.getInstances("service-product");
+//        ServiceInstance instance = instances.get(0);
+//        ServiceInstance instance = loadBalancerClient.choose("service-product");
+        String url = "http://service-product/product/" + productId;
+        log.info("url:{}", url);
+        Product product = normalRestTemplate.getForObject(url, Product.class);
         return product;
     }
 }
