@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: service-order
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: full
+            connect-timeout: 5000
+            read-timeout: 5000
+          service-order:
+            logger-level: full
+            connect-timeout: 5000
+            read-timeout: 5000
+  config:
+    import: nacos:service-order.properties
+
+server:
+  port: 8000
+
+
+logging:
+  level:
+    com.jfct.order: debug
+
+feign:
+  sentinel:
+    enabled: true

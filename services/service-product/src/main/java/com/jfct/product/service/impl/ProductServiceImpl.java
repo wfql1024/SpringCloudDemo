@@ -1,5 +1,6 @@
 package com.jfct.product.service.impl;
 import java.math.BigDecimal;
+import java.util.concurrent.TimeUnit;
 
 import com.jfct.product.Product;
 import com.jfct.product.service.ProductService;
@@ -16,6 +17,12 @@ public class ProductServiceImpl implements ProductService {
         product.setProductName("Apple - " + productId);
         product.setNum(2);
 
+//        // 服务阻塞测试超时与重试
+//        try {
+//            TimeUnit.SECONDS.sleep(100);
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
 
         return product;
     }
