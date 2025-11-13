@@ -2,6 +2,8 @@ package com.jfct.order.service.impl;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.jfct.order.Order;
 import com.jfct.order.feign.ProductFeignClient;
 import com.jfct.order.service.OrderService;
@@ -32,6 +34,8 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     ProductFeignClient productFeignClient;
 
+
+    @SentinelResource(value = "createOrder", blockHandler = "createOrderFallback")
     @Override
     public Order createOrder(Long userId, Long productId) {
 //        Product product = getProductFromRemoteWithLoadBalanceAnnotation(productId);
@@ -48,6 +52,20 @@ public class OrderServiceImpl implements OrderService {
         order.setAddress("极峰");
         // 远程查询商品列表
         order.setProductList(List.of(product));
+        return order;
+    }
+
+    /**
+     * 兜底回调
+     */
+    public Order createOrderFallback(Long userId, Long productId, BlockException ex) {
+        Order order = new Order();
+        order.setId(0L);
+        order.setTotalAmount(new BigDecimal("0"));
+        order.setUserId(userId);
+        order.setNickName("未知用户");
+        order.setAddress("异常信息: " + ex.getClass());
+        order.setProductList(null);
         return order;
     }
 

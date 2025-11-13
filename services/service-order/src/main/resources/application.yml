@@ -15,6 +15,11 @@ spring:
             logger-level: full
             connect-timeout: 5000
             read-timeout: 5000
+    sentinel:
+      eager: true
+      transport:
+        dashboard: localhost:8080
+      web-context-unify: false
   config:
     import: nacos:service-order.properties
 
