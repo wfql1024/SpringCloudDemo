@@ -1,0 +1,44 @@
+spring:
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: '*'
+            allowed-methods: '*'
+            allowed-headers: '*'
+
+      routes:
+#        - id: test-default
+#          uri: lb://service-product/test
+#          predicates:
+#            - name: Path
+#              args:
+#                patterns: /api/product/test
+#                matchTrailingSlash: true
+        - id: bing-query
+          uri: https://cn.bing.com/
+          predicates:
+#            - name: Query
+#              args:
+#                param: q
+#                regexp:
+            - Query=q
+            - Path=/search
+#            - name: Vip
+#              args:
+#                param: user
+#                value:
+        - id: order-route
+          uri: lb://service-order
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - RewritePath=/api/order/?(?<segment>.*), /$\{segment}
+        - id: product-route
+          uri: lb://service-product
+          predicates:
+            - Path=/api/product/**
+          filters:
+            - RewritePath=/api/product/?(?<segment>.*), /$\{segment}
+
